@@ -4,13 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Perf Smarts · BSAA Cruise Calculators</title>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
-</script>
 <style>
 
 :root {
@@ -295,42 +288,19 @@ button.calc-btn:active { opacity: 0.88; transform: scale(0.98); }
 .theme-172s .cell.pct { color: var(--brown-gray-text); }
 .theme-172s .cell.rpm { font-size: 15px; color: var(--brown-mid); font-weight: 700; }
 
-/* ───────── Dakota result groups ───────── */
-.group { background: var(--white); margin: 0 14px; }
-.group-head {
-  padding: 10px 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  border-top: 1px solid var(--green-gray-line);
+/* ───────── Dakota result grid ───────── */
+.theme-dakota .col-head {
+  background: var(--green-light);
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
 }
-.group-head .gh-pct { font-size: 14px; font-weight: 700; color: var(--green-dark); }
-.group-head .gh-perf { font-size: 12px; color: var(--green-gray-text); }
-.group-head .gh-perf .gph-val { color: var(--green-mid); font-weight: 700; }
-.theme-dakota .group-head { background: var(--green-light); }
-.theme-dakota .col-head-dakota {
-  background: var(--green-pale);
-  padding: 6px 18px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-}
-.theme-dakota .col-head-dakota span {
-  font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--green-mid);
-}
-.rpm-row {
-  padding: 10px 18px;
+.theme-dakota .col-head span { color: var(--green-mid); }
+.theme-dakota .result-row {
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
   border-bottom: 1px solid var(--green-light);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
 }
-.rpm-row:last-of-type { border-bottom: none; }
-.group:last-child .rpm-row:last-of-type { border-radius: 0 0 14px 14px; }
-.cell-rpm { font-size: 14px; font-weight: 700; color: var(--green-mid); }
-.cell-mp { font-size: 15px; font-weight: 600; color: var(--green-dark); }
-.cell-mp.ft { color: var(--amber); font-weight: 700; }
-.group.best .group-head { background: #ddf2e2; }
+.theme-dakota .cell { color: var(--green-dark); }
+.theme-dakota .cell.pct { color: var(--green-gray-text); }
+.theme-dakota .cell.rpm-mp { font-size: 15px; color: var(--green-mid); font-weight: 700; }
 
 /* ───────── Shared badges / no-results / footers ───────── */
 .badge {
@@ -477,7 +447,14 @@ button.calc-btn:active { opacity: 0.88; transform: scale(0.98); }
       <div class="rh-title" id="rh-title-dakota"></div>
       <div class="rh-sub" id="rh-sub-dakota"></div>
     </div>
-    <div id="result-groups-dakota"></div>
+    <div class="col-head" id="col-head-dakota">
+      <span>M.P.</span>
+      <span>RPM</span>
+      <span>%HP</span>
+      <span>TAS</span>
+      <span>GPH</span>
+    </div>
+    <div id="result-rows-dakota"></div>
     <div class="interp-note">Interpolated from POH Section 5 · Cowl flaps closed · F.T. = Full Throttle</div>
   </div>
 
@@ -1030,7 +1007,8 @@ function renderDakota() {
   const { groups, minPct, maxPct } = calculateDakota(alt, oat, want);
 
   const resultsDiv = document.getElementById('results-dakota');
-  const groupsDiv  = document.getElementById('result-groups-dakota');
+  const rowsDiv    = document.getElementById('result-rows-dakota');
+  const colHead    = document.getElementById('col-head-dakota');
   const title      = document.getElementById('rh-title-dakota');
   const sub        = document.getElementById('rh-sub-dakota');
 
@@ -1041,37 +1019,38 @@ function renderDakota() {
   const sign = dev >= 0 ? '+' : '';
   const isInterp = !ALT_DAKOTA.includes(alt);
   title.textContent = `${alt.toLocaleString()} ft${isInterp ? ' (interpolated)' : ''} · ${oat}°C OAT (ISA ${sign}${dev.toFixed(1)}°C)`;
-  sub.textContent   = `Settings near ${want}% power · ranked by fuel flow (most to least economical)`;
+  sub.textContent   = `Settings near ${want}% power · ranked by fuel flow`;
 
-  groupsDiv.innerHTML = '';
+  rowsDiv.innerHTML = '';
 
   if (groups.length === 0) {
-    groupsDiv.innerHTML = `
+    colHead.style.display = 'none';
+    rowsDiv.innerHTML = `
       <div class="no-results">
         <div class="nr-main">No settings available for ${want}% power</div>
         <div class="nr-sub">At these conditions, available power range is <strong>${minPct}%–${maxPct}%</strong>.<br>
         Try adjusting your power target or altitude.</div>
       </div>`;
   } else {
-    groups.forEach((g, i) => {
-      const div = document.createElement('div');
-      div.className = 'group';
-      const tasStr = g.tas.toFixed(0);
-      const gphStr = g.gph.toFixed(1);
-      let rowsHtml = `<div class="col-head-dakota"><span>M.P.</span><span>RPM</span></div>`;
+    colHead.style.display = 'grid';
+    for (const g of groups) {
       for (const r of g.rows) {
-        const mpStr = (r.mp === 'FT') ? 'FULL THROTTLE' : `${r.mp.toFixed(1)}"`;
-        const mpClass = (r.mp === 'FT') ? 'cell-mp ft' : 'cell-mp';
-        rowsHtml += `<div class="rpm-row"><span class="${mpClass}">${mpStr}</span><span class="cell-rpm">${r.rpm}</span></div>`;
+        const div = document.createElement('div');
+        div.className = 'result-row';
+        const mpStr = (r.mp === 'FT') ? 'F.T.' : `${r.mp.toFixed(1)}"`;
+        const mpClass = (r.mp === 'FT') ? 'cell rpm-mp' : 'cell rpm-mp';
+        div.innerHTML = `
+          <span class="cell rpm-mp" style="${r.mp === 'FT' ? 'color:var(--amber)' : ''}">${mpStr}</span>
+          <span class="cell rpm-mp">${r.rpm}</span>
+          <span class="cell pct">${g.pct}%</span>
+          <span class="cell">${Math.round(r.tas)} kt</span>
+          <span class="cell">${r.gph.toFixed(1)}</span>`;
+        rowsDiv.appendChild(div);
       }
-      div.innerHTML = `
-        <div class="group-head">
-          <span class="gh-pct">${g.pct}% power</span>
-          <span class="gh-perf">${tasStr} kt &nbsp;·&nbsp; <span class="gph-val">${gphStr} gph</span></span>
-        </div>
-        ${rowsHtml}`;
-      groupsDiv.appendChild(div);
-    });
+    }
+    // round bottom corners on last row
+    const lastRow = rowsDiv.lastElementChild;
+    if (lastRow) lastRow.style.borderRadius = '0 0 14px 14px';
   }
 
   setTimeout(() => resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
