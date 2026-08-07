@@ -407,9 +407,9 @@ button.calc-btn:active { opacity: 0.88; transform: scale(0.98); }
       <div class="rh-sub" id="rh-sub-182r"></div>
     </div>
     <div class="col-head" id="col-head-182r">
+      <span>%HP</span>
       <span>M.P.</span>
       <span>RPM</span>
-      <span>%HP</span>
       <span>TAS</span>
       <span>GPH</span>
     </div>
@@ -448,9 +448,9 @@ button.calc-btn:active { opacity: 0.88; transform: scale(0.98); }
       <div class="rh-sub" id="rh-sub-dakota"></div>
     </div>
     <div class="col-head" id="col-head-dakota">
+      <span>%HP</span>
       <span>M.P.</span>
       <span>RPM</span>
-      <span>%HP</span>
       <span>TAS</span>
       <span>GPH</span>
     </div>
@@ -489,8 +489,8 @@ button.calc-btn:active { opacity: 0.88; transform: scale(0.98); }
       <div class="rh-sub" id="rh-sub-172s"></div>
     </div>
     <div class="col-head" id="col-head-172s">
-      <span>RPM</span>
       <span>%HP</span>
+      <span>RPM</span>
       <span>TAS</span>
       <span>GPH</span>
     </div>
@@ -756,9 +756,9 @@ function render182R() {
       div.className = 'result-row';
       const mpDisplay = r.interpolated ? `≈${r.mp}` : r.mp;
       div.innerHTML = `
+        <span class="cell pct">${r.pct}%</span>
         <span class="cell rpm-mp">${mpDisplay}"</span>
         <span class="cell rpm-mp">${r.rpm}</span>
-        <span class="cell pct">${r.pct}%</span>
         <span class="cell">${r.tas} kt</span>
         <span class="cell">${r.gph.toFixed(1)}</span>`;
       rowsDiv.appendChild(div);
@@ -1040,9 +1040,9 @@ function renderDakota() {
         const mpStr = (r.mp === 'FT') ? 'F.T.' : `${r.mp.toFixed(1)}"`;
         const mpClass = (r.mp === 'FT') ? 'cell rpm-mp' : 'cell rpm-mp';
         div.innerHTML = `
+          <span class="cell pct">${g.pct}%</span>
           <span class="cell rpm-mp" style="${r.mp === 'FT' ? 'color:var(--amber)' : ''}">${mpStr}</span>
           <span class="cell rpm-mp">${r.rpm}</span>
-          <span class="cell pct">${g.pct}%</span>
           <span class="cell">${Math.round(r.tas)} kt</span>
           <span class="cell">${r.gph.toFixed(1)}</span>`;
         rowsDiv.appendChild(div);
@@ -1295,8 +1295,8 @@ function render172S() {
       div.className = 'result-row';
       const rpmDisplay = r.interpolated ? `≈${r.rpm}` : r.rpm;
       div.innerHTML = `
-        <span class="cell rpm">${rpmDisplay}</span>
         <span class="cell pct">${r.pct}%</span>
+        <span class="cell rpm">${rpmDisplay}</span>
         <span class="cell">${r.tas} kt</span>
         <span class="cell">${r.gph.toFixed(1)}</span>`;
       rowsDiv.appendChild(div);
