@@ -60,7 +60,7 @@ body {
   overscroll-behavior-y: contain;
 }
 
-/* ───────── Top-level "Perf Smarts" header ───────── */
+/* ── Top-level "Perf Smarts" header ── */
 .app-header {
   background: linear-gradient(135deg, #20242b 0%, #3a4150 100%);
   color: var(--white);
@@ -260,7 +260,7 @@ button.calc-btn:active { opacity: 0.88; transform: scale(0.98); }
   gap: 4px;
 }
 .col-head span {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -290,10 +290,10 @@ button.calc-btn:active { opacity: 0.88; transform: scale(0.98); }
 .cell.gph-best { color: var(--accent-green); }
 .theme-182r .cell { color: var(--blue-dark); }
 .theme-182r .cell.pct { color: var(--blue-gray-text); }
-.theme-182r .cell.rpm-mp { font-size: 12px; color: var(--blue-mid); font-weight: 700; }
+.theme-182r .cell.rpm-mp { font-size: 15px; color: var(--blue-mid); font-weight: 700; }
 .theme-172s .cell { color: var(--brown-dark); }
 .theme-172s .cell.pct { color: var(--brown-gray-text); }
-.theme-172s .cell.rpm { font-size: 13px; color: var(--brown-mid); font-weight: 700; }
+.theme-172s .cell.rpm { font-size: 15px; color: var(--brown-mid); font-weight: 700; }
 
 /* ───────── Dakota result groups ───────── */
 .group { background: var(--white); margin: 0 14px; }
@@ -316,7 +316,7 @@ button.calc-btn:active { opacity: 0.88; transform: scale(0.98); }
   gap: 4px;
 }
 .theme-dakota .col-head-dakota span {
-  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--green-mid);
+  font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--green-mid);
 }
 .rpm-row {
   padding: 10px 18px;
@@ -385,7 +385,7 @@ button.calc-btn:active { opacity: 0.88; transform: scale(0.98); }
 
 <header class="app-header">
   <div class="header-row">
-    <div class="logo-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12 L15.5 8"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><span>Perf Smarts V27</span></div>
+    <div class="logo-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12 L15.5 8"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><span>Perf Smarts V28</span></div>
     <div>
       <div class="org-name">BSAA</div>
       <div class="author-name">R.Harris</div>
@@ -437,8 +437,8 @@ button.calc-btn:active { opacity: 0.88; transform: scale(0.98); }
       <div class="rh-sub" id="rh-sub-182r"></div>
     </div>
     <div class="col-head" id="col-head-182r">
-      <span>RPM</span>
       <span>M.P.</span>
+      <span>RPM</span>
       <span>%HP</span>
       <span>TAS</span>
       <span>GPH</span>
@@ -517,6 +517,7 @@ button.calc-btn:active { opacity: 0.88; transform: scale(0.98); }
       <span>TAS</span>
       <span>GPH</span>
     </div>
+
     <div id="result-rows-172s"></div>
     <div class="interp-note">Interpolated from POH Section 5 · Cowl flaps closed</div>
   </div>
@@ -778,11 +779,11 @@ function render182R() {
       div.className = 'result-row';
       const mpDisplay = r.interpolated ? `≈${r.mp}` : r.mp;
       div.innerHTML = `
-        <span class="cell rpm-mp">${r.rpm}</span>
         <span class="cell rpm-mp">${mpDisplay}"</span>
+        <span class="cell rpm-mp">${r.rpm}</span>
         <span class="cell pct">${r.pct}%</span>
         <span class="cell">${r.tas} kt</span>
-        <span class="cell">${r.gph.toFixed(1)}<small> gph</small></span>`;
+        <span class="cell">${r.gph.toFixed(1)}</span>`;
       rowsDiv.appendChild(div);
     });
     if (results.some(r => r.interpolated)) {
@@ -1057,11 +1058,11 @@ function renderDakota() {
       div.className = 'group';
       const tasStr = g.tas.toFixed(0);
       const gphStr = g.gph.toFixed(1);
-      let rowsHtml = `<div class="col-head-dakota"><span>RPM</span><span>M.P.</span></div>`;
+      let rowsHtml = `<div class="col-head-dakota"><span>M.P.</span><span>RPM</span></div>`;
       for (const r of g.rows) {
         const mpStr = (r.mp === 'FT') ? 'FULL THROTTLE' : `${r.mp.toFixed(1)}"`;
         const mpClass = (r.mp === 'FT') ? 'cell-mp ft' : 'cell-mp';
-        rowsHtml += `<div class="rpm-row"><span class="cell-rpm">${r.rpm}</span><span class="${mpClass}">${mpStr}</span></div>`;
+        rowsHtml += `<div class="rpm-row"><span class="${mpClass}">${mpStr}</span><span class="cell-rpm">${r.rpm}</span></div>`;
       }
       div.innerHTML = `
         <div class="group-head">
@@ -1318,7 +1319,7 @@ function render172S() {
         <span class="cell rpm">${rpmDisplay}</span>
         <span class="cell pct">${r.pct}%</span>
         <span class="cell">${r.tas} kt</span>
-        <span class="cell">${r.gph.toFixed(1)}<small> gph</small></span>`;
+        <span class="cell">${r.gph.toFixed(1)}</span>`;
       rowsDiv.appendChild(div);
     });
     if (results.some(r => r.interpolated)) {
