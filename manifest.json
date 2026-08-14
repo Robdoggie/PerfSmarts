@@ -1,0 +1,10 @@
+{
+  "name": "Perf Smarts",
+  "short_name": "Perf Smarts",
+  "description": "BSAA Cruise Power Calculators — 182R, Dakota, 172S",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#20242b",
+  "theme_color": "#20242b",
+  "orientation": "portrait"
+}
